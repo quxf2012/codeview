@@ -81,23 +81,20 @@ Then open http://localhost:8080 in your browser.
 | `d` | Toggle change highlighting |
 | `u` / `Backspace` | Go to parent directory |
 
-### Running in the background (make)
+### Running with make
 
-From the source directory, start codeview in the background with make. There is one target for Linux and one for Mac (same command, each uses its platform's binary; the CPU architecture is detected and the binary is built if missing). Running it again stops the old process first, so it doubles as restart.
-
-Settings live in a local `.env` (git-ignored). `ROOT` is required, `ADDR` and `ARGS` are optional; the start targets fail if `.env` is missing or has no `ROOT`.
+From the source directory (same commands on Linux and Mac) there are three run targets (a bare `make` lists all targets):
 
 ```bash
 cp .env.example .env && vi .env   # set ROOT=~/notes
-make start-linux     # WSL / Linux
-make start-mac       # Mac
-make status          # running or not
-make logs            # follow the log (codeview.log)
-make stop            # stop
-make start-linux ADDR=127.0.0.1:9090   # variables on the command line override .env
+make run       # foreground, Ctrl-C to quit
+make run-d     # background, logs to codeview.log
+make stop      # stop it (started by run or run-d)
 ```
 
-`.env` uses make syntax: `KEY=value`, no quotes. The pid and log go to `codeview.pid` and `codeview.log` in the current directory (override with `PIDFILE=` / `LOGFILE=`).
+`run` and `run-d` can be repeated: a running instance is stopped first, so they double as restart. They use the native `./codeview`, rebuilt automatically when sources change.
+
+Settings live in a local, git-ignored `.env`: `ROOT` is required, `ADDR` and `ARGS` are optional; both targets fail if `.env` is missing or has no `ROOT`. It uses make syntax: `KEY=value`, no quotes. Variables on the command line override it, e.g. `make run-d ADDR=127.0.0.1:9090`.
 
 ### Running as a service
 
