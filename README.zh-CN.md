@@ -81,23 +81,20 @@ make dist             # 输出到 dist/
 | `d` | 开关改动着色 |
 | `u` / `Backspace` | 返回上一级目录 |
 
-### 后台运行（make）
+### 用 make 运行
 
-在源码目录里用 make 后台启动，Linux 和 Mac 各一个目标（命令一样，用对应平台的二进制，CPU 架构自动识别，没有二进制会先编译）。可以重复执行：已经在运行就先停掉再启动，等于重启。
-
-配置放在本地 `.env`（已在 `.gitignore` 里，不会提交）。`ROOT` 必填，`ADDR`、`ARGS` 可选；没有 `.env` 或没写 `ROOT` 时直接报错。
+在源码目录里，Linux 和 Mac 命令一样，运行相关只有三个目标（`make` 不带参数显示全部目标）：
 
 ```bash
 cp .env.example .env && vi .env   # 填 ROOT=~/notes
-make start-linux     # WSL / Linux
-make start-mac       # Mac
-make status          # 是否在运行
-make logs            # 跟踪日志（codeview.log）
-make stop            # 停止
-make start-linux ADDR=127.0.0.1:9090   # 命令行传的变量优先于 .env
+make run       # 前台运行，Ctrl-C 退出
+make run-d     # 后台运行，日志写到 codeview.log
+make stop      # 停止（run 或 run-d 启动的都行）
 ```
 
-`.env` 是 make 变量格式：`KEY=value`，不要加引号。pid 和日志写在当前目录的 `codeview.pid`、`codeview.log`（可用 `PIDFILE=`、`LOGFILE=` 改）。
+`run` 和 `run-d` 可以重复执行：已经有实例在跑就先停掉再启动，等于重启。二进制是当前平台的 `./codeview`，源码改过会自动重新编译。
+
+配置放在本地 `.env`（已在 `.gitignore` 里）：`ROOT` 必填，`ADDR`、`ARGS` 可选；没有 `.env` 或没写 `ROOT` 时直接报错。格式是 make 变量：`KEY=value`，不要加引号。命令行传的变量优先，例如 `make run-d ADDR=127.0.0.1:9090`。
 
 ### 作为服务运行
 
