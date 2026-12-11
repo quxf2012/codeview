@@ -12,6 +12,7 @@ Point it at any directory and browse the tree, syntax-highlighted code and rende
 - **Directory view**: file listing (directories first, natural sort) with the README rendered below.
 - **Syntax highlighting**: powered by [chroma](https://github.com/alecthomas/chroma), 200+ languages; extensionless scripts are detected by shebang. Line numbers are clickable and produce `#L20` links that scroll to and highlight the line.
 - **Markdown**: powered by [goldmark](https://github.com/yuin/goldmark) with GFM (tables, task lists, strikethrough, autolinks), footnotes, highlighted code blocks and YAML front matter. Heading anchors follow GitHub's rules (including CJK text); relative links and images are rewritten to work. Toggle between preview and source.
+- **Mermaid diagrams**: ` ```mermaid ` code blocks (flowchart, sequence, class, state, gantt, ER, …) are drawn as SVG and follow the light/dark theme; a syntax error shows the message next to the source. mermaid.js is bundled into the binary (gzip, ~1.6 MB) and only loaded on pages that contain a diagram, so nothing is fetched from a CDN.
 - **Outline**: a side panel with Markdown headings; functions and types for Go / Python / Shell / JS / TS; the top two levels of keys for YAML.
 - **Search**: press `t` for fuzzy file-name search. Full-text search (type `/keyword`, then jump straight to the matching line) is off by default and enabled with `-grep`, since it reads every file on each query.
 - **Live reload**: when the file or directory you are viewing changes, only that part of the page is refreshed. Scroll position, preview/source mode and the tree state are kept. Background tabs drop their connection and resync when they become visible again or after a reconnect.
@@ -98,6 +99,9 @@ render.go      syntax highlighting, Markdown rendering, outline extraction, natu
 themes.go      color themes (UI palette + chroma style)
 search.go      fuzzy file-name search, full-text search
 watch.go       live reload: pushes file / directory changes over SSE
+mermaid.go     ```mermaid blocks → placeholder HTML, serves the bundled mermaid.js
+third_party/   vendored frontend libraries (mermaid, gzip + LICENSE + VERSION)
+scripts/       update-mermaid.sh: download another mermaid version from npm
 web/           frontend (index.html, app.js, style.css), plain JS, no build step
 deploy/        example systemd unit
 ```
@@ -118,11 +122,13 @@ deploy/        example systemd unit
 
 - A file type is not highlighted correctly: add a file name → language mapping to `lexerAlias` in `render.go`.
 - Outline for another language: add regex rules to `outlineRules` in `render.go`.
+- Upgrade mermaid: `scripts/update-mermaid.sh [version]` (defaults to npm latest), then `make build`.
 
 ## Acknowledgements
 
 - [chroma](https://github.com/alecthomas/chroma): syntax highlighting
 - [goldmark](https://github.com/yuin/goldmark), [goldmark-highlighting](https://github.com/yuin/goldmark-highlighting): Markdown rendering
+- [mermaid](https://github.com/mermaid-js/mermaid): diagrams in Markdown (MIT, see `third_party/mermaid/LICENSE`)
 - UI and URL scheme inspired by GitHub
 
 ## License

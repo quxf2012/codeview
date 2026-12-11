@@ -99,6 +99,7 @@ var md = goldmark.New(
 	goldmark.WithExtensions(
 		extension.GFM, // 表格、删除线、任务列表、自动链接
 		extension.Footnote,
+		mermaidExt{}, // ```mermaid 代码块交给前端画图
 		highlighting.NewHighlighting(
 			highlighting.WithFormatOptions(chromahtml.WithClasses(true)),
 			highlighting.WithGuessLanguage(false),
@@ -196,7 +197,7 @@ func annotateSourceLines(doc ast.Node, src []byte, lineOffset int) {
 		}
 		if lo >= 0 && wantsLineAttr(n) {
 			sl, el := lineOf(lo), lineOf(max(lo, hi-1))
-			if n.Kind() == ast.KindFencedCodeBlock { // 内容行不含 ``` 两行
+			if k := n.Kind(); k == ast.KindFencedCodeBlock || k == kindMermaid { // 内容行不含 ``` 两行
 				sl, el = sl-1, el+1
 			}
 			n.SetAttributeString("data-sl", []byte(strconv.Itoa(sl)))
@@ -210,7 +211,7 @@ func annotateSourceLines(doc ast.Node, src []byte, lineOffset int) {
 func wantsLineAttr(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindParagraph, ast.KindHeading, ast.KindFencedCodeBlock, ast.KindCodeBlock,
-		ast.KindHTMLBlock, ast.KindListItem, extast.KindTableRow, extast.KindTableHeader:
+		ast.KindHTMLBlock, ast.KindListItem, extast.KindTableRow, extast.KindTableHeader, kindMermaid:
 		return true
 	}
 	return false

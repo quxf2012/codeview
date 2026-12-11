@@ -45,6 +45,7 @@ func newServer(cfg *config) *server {
 		w.Write(s.css)
 	})
 	s.mux.HandleFunc("/raw/", s.handleRaw)
+	s.mux.HandleFunc("/static/vendor/mermaid.min.js", handleMermaidJS)
 	s.mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(mustSub(webFS, "web")))))
 	s.mux.HandleFunc("/", s.handleIndex)
 	return s
@@ -377,5 +378,5 @@ func (s *server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
-	s.index.Execute(w, map[string]any{"Title": s.cfg.title, "Version": version, "Lang": s.cfg.lang, "Themes": themes, "Grep": s.cfg.grep})
+	s.index.Execute(w, map[string]any{"Title": s.cfg.title, "Version": version, "MermaidVersion": strings.TrimSpace(mermaidVersion), "Lang": s.cfg.lang, "Themes": themes, "Grep": s.cfg.grep})
 }
