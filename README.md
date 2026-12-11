@@ -30,6 +30,7 @@ Requires Go 1.22 or later. Dependencies are vendored, so it builds offline.
 ```bash
 git clone https://github.com/quxf2012/codeview.git
 cd codeview
+make                  # list all targets
 make build            # produces ./codeview
 ```
 
