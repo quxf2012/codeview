@@ -30,6 +30,7 @@
 ```bash
 git clone https://github.com/quxf2012/codeview.git
 cd codeview
+make                  # 列出所有目标和说明
 make build            # 生成 ./codeview
 ```
 

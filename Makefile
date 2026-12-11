@@ -2,15 +2,25 @@ VERSION ?= 0.6.0
 LDFLAGS := -s -w -X main.version=$(VERSION)
 export CGO_ENABLED=0
 
-.PHONY: build run dist clean start-linux start-mac stop status logs check-env
+# 不带目标执行 make 时打印帮助
+.DEFAULT_GOAL := help
 
-build:
+.PHONY: help build run dist clean start-linux start-mac stop status logs check-env
+
+help: ## 显示这份帮助
+	@echo "用法: make <目标> [变量=值 ...]"
+	@echo
+	@awk 'BEGIN { FS = ":.*## " } /^[a-zA-Z_-]+:.*## / { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@echo
+	@echo "变量: ROOT ADDR ARGS 写在 .env（cp .env.example .env），命令行传的优先"
+
+build: ## 编译当前平台的 ./codeview
 	go build -mod=vendor -ldflags "$(LDFLAGS)" -o codeview .
 
-run: build
+run: build ## 前台运行（ROOT 取自 .env 或命令行，默认当前目录）
 	./codeview -root $(or $(ROOT),.)
 
-dist:
+dist: ## 编译全部平台到 dist/
 	mkdir -p dist
 	GOOS=linux   GOARCH=amd64 go build -mod=vendor -ldflags "$(LDFLAGS)" -o dist/codeview-linux-amd64 .
 	GOOS=linux   GOARCH=arm64 go build -mod=vendor -ldflags "$(LDFLAGS)" -o dist/codeview-linux-arm64 .
@@ -18,7 +28,7 @@ dist:
 	GOOS=darwin  GOARCH=amd64 go build -mod=vendor -ldflags "$(LDFLAGS)" -o dist/codeview-darwin-amd64 .
 	GOOS=darwin  GOARCH=arm64 go build -mod=vendor -ldflags "$(LDFLAGS)" -o dist/codeview-darwin-arm64 .
 
-clean:
+clean: ## 删除编译产物
 	rm -rf codeview dist
 
 # ---------- 后台运行 ----------
@@ -80,19 +90,19 @@ dist/codeview-darwin-%: $(SRCS)
 	GOOS=darwin GOARCH=$* go build -mod=vendor -ldflags "$(LDFLAGS)" -o $@ .
 
 # Linux（WSL Ubuntu 等）后台启动 / 重启
-start-linux: check-env dist/codeview-linux-$(ARCH)
+start-linux: check-env dist/codeview-linux-$(ARCH) ## Linux 后台启动（已在运行则重启），配置读 .env
 	$(call start_cmd,./dist/codeview-linux-$(ARCH))
 
 # Mac 后台启动 / 重启
-start-mac: check-env dist/codeview-darwin-$(ARCH)
+start-mac: check-env dist/codeview-darwin-$(ARCH) ## Mac 后台启动（已在运行则重启），配置读 .env
 	$(call start_cmd,./dist/codeview-darwin-$(ARCH))
 
-stop:
+stop: ## 停止后台进程
 	$(stop_cmd)
 
-status:
+status: ## 查看是否在运行
 	@if [ -f $(PIDFILE) ] && kill -0 $$(cat $(PIDFILE)) 2>/dev/null; then \
 		echo "运行中 pid $$(cat $(PIDFILE))"; else echo "未运行"; fi
 
-logs:
+logs: ## 跟踪日志 codeview.log
 	tail -f $(LOGFILE)
