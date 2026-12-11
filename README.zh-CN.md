@@ -80,6 +80,24 @@ make dist             # 输出到 dist/
 | `d` | 开关改动着色 |
 | `u` / `Backspace` | 返回上一级目录 |
 
+### 后台运行（make）
+
+在源码目录里用 make 后台启动，Linux 和 Mac 各一个目标（命令一样，用对应平台的二进制，CPU 架构自动识别，没有二进制会先编译）。可以重复执行：已经在运行就先停掉再启动，等于重启。
+
+配置放在本地 `.env`（已在 `.gitignore` 里，不会提交）。`ROOT` 必填，`ADDR`、`ARGS` 可选；没有 `.env` 或没写 `ROOT` 时直接报错。
+
+```bash
+cp .env.example .env && vi .env   # 填 ROOT=~/notes
+make start-linux     # WSL / Linux
+make start-mac       # Mac
+make status          # 是否在运行
+make logs            # 跟踪日志（codeview.log）
+make stop            # 停止
+make start-linux ADDR=127.0.0.1:9090   # 命令行传的变量优先于 .env
+```
+
+`.env` 是 make 变量格式：`KEY=value`，不要加引号。pid 和日志写在当前目录的 `codeview.pid`、`codeview.log`（可用 `PIDFILE=`、`LOGFILE=` 改）。
+
 ### 作为服务运行
 
 `deploy/codeview.service` 是一个 systemd 用户服务示例，按需修改其中的 `-root` 后：

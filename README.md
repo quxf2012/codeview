@@ -80,6 +80,24 @@ Then open http://localhost:8080 in your browser.
 | `d` | Toggle change highlighting |
 | `u` / `Backspace` | Go to parent directory |
 
+### Running in the background (make)
+
+From the source directory, start codeview in the background with make. There is one target for Linux and one for Mac (same command, each uses its platform's binary; the CPU architecture is detected and the binary is built if missing). Running it again stops the old process first, so it doubles as restart.
+
+Settings live in a local `.env` (git-ignored). `ROOT` is required, `ADDR` and `ARGS` are optional; the start targets fail if `.env` is missing or has no `ROOT`.
+
+```bash
+cp .env.example .env && vi .env   # set ROOT=~/notes
+make start-linux     # WSL / Linux
+make start-mac       # Mac
+make status          # running or not
+make logs            # follow the log (codeview.log)
+make stop            # stop
+make start-linux ADDR=127.0.0.1:9090   # variables on the command line override .env
+```
+
+`.env` uses make syntax: `KEY=value`, no quotes. The pid and log go to `codeview.pid` and `codeview.log` in the current directory (override with `PIDFILE=` / `LOGFILE=`).
+
 ### Running as a service
 
 `deploy/codeview.service` is an example systemd user unit. Adjust `-root` in it, then:
