@@ -27,7 +27,7 @@
       searching: "Searching…", noGrep: "No files contain “{0}”", noMatch: "No matching files. Type /{0} to search file contents", noMatchName: "No matching files",
       toggleTree: "Show / hide file tree (b)", searchPlaceholder: "Go to file (t)  ·  start with / to search contents", searchPlaceholderName: "Go to file (t)",
       toggleTheme: "Color theme", theme: "Color theme", themeAuto: "Auto (follow system)", themeDark: "Dark", themeLight: "Light", toggleLang: "切换到中文", langLabel: "中",
-      files: "Files", collapseAll: "Collapse all", loading: "Loading…",
+      files: "Files", collapseAll: "Collapse all", loading: "Loading…", mermaidError: "Mermaid diagram error",
     },
     zh: {
       justNow: "刚刚", minAgo: "{0} 分钟前", hoursAgo: "{0} 小时前", daysAgo: "{0} 天前",
@@ -44,7 +44,7 @@
       searching: "搜索中…", noGrep: "没有找到包含 “{0}” 的文件", noMatch: "没有匹配的文件，输入 /{0} 可全文搜索", noMatchName: "没有匹配的文件",
       toggleTree: "显示/隐藏文件树 (b)", searchPlaceholder: "查找文件 (t)   ·   输入 / 开头做全文搜索", searchPlaceholderName: "查找文件 (t)",
       toggleTheme: "配色主题", theme: "配色主题", themeAuto: "自动（跟随系统）", themeDark: "深色", themeLight: "浅色", toggleLang: "Switch to English", langLabel: "EN",
-      files: "文件", collapseAll: "全部折叠", loading: "加载中…",
+      files: "文件", collapseAll: "全部折叠", loading: "加载中…", mermaidError: "Mermaid 图表语法错误",
     },
   };
   let lang = document.documentElement.getAttribute("lang") === "zh" ? "zh" : "en";
@@ -567,6 +567,78 @@
     });
   }
 
+  // Mermaid 图表：mermaid.js 打包在二进制里（/static/vendor/mermaid.min.js），
+  // 页面里出现 ```mermaid 代码块时才加载。渲染结果按 主题+源码 缓存，
+  // 文件实时刷新时直接复用，避免闪烁和滚动位置跳动。
+  let mermaidLoading = null;
+  let mermaidSeq = 0;
+  let mermaidScheme = null;
+  const mermaidCache = new Map();
+  const curScheme = () => (document.documentElement.getAttribute("data-scheme") === "dark" ? "dark" : "light");
+  function loadMermaid() {
+    if (!mermaidLoading) {
+      mermaidLoading = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "/static/vendor/mermaid.min.js?v=" + encodeURIComponent(document.documentElement.dataset.mermaid || "");
+        s.onload = () => resolve(window.mermaid);
+        s.onerror = () => { mermaidLoading = null; reject(new Error("failed to load mermaid.js")); };
+        document.head.appendChild(s);
+      });
+    }
+    return mermaidLoading;
+  }
+  function showMermaid(block, src, res) {
+    const out = block.querySelector(".mermaid-out") || block.appendChild(document.createElement("div"));
+    out.className = "mermaid-out";
+    if (res.svg) {
+      out.innerHTML = res.svg;
+      block.classList.remove("mermaid-error");
+    } else {
+      out.innerHTML = `<div class="mermaid-err">${t("mermaidError")}: ${esc(res.error)}</div>`;
+      block.classList.add("mermaid-error");
+    }
+    block.classList.add("mermaid-done");
+  }
+  async function renderMermaid(root) {
+    const blocks = root ? [...root.querySelectorAll(".mermaid-block")] : [];
+    if (!blocks.length) return;
+    const scheme = curScheme();
+    const todo = [];
+    for (const b of blocks) {
+      const src = b.querySelector(".mermaid-src").textContent;
+      const hit = mermaidCache.get(scheme + "\n" + src);
+      if (hit) showMermaid(b, src, hit);
+      else todo.push([b, src]);
+    }
+    if (!todo.length) return;
+    let mm;
+    try { mm = await loadMermaid(); } catch (e) {
+      todo.forEach(([b, src]) => showMermaid(b, src, { error: e.message }));
+      return;
+    }
+    if (mermaidScheme !== scheme) {
+      mm.initialize({ startOnLoad: false, securityLevel: "strict", theme: scheme === "dark" ? "dark" : "default", fontFamily: "inherit" });
+      mermaidScheme = scheme;
+    }
+    for (const [b, src] of todo) {
+      if (!b.isConnected) continue;
+      let res;
+      try {
+        res = { svg: (await mm.render("cv-mermaid-" + ++mermaidSeq, src)).svg };
+      } catch (e) {
+        res = { error: (e && (e.message || e.str)) || String(e) };
+        document.querySelectorAll("#dcv-mermaid-" + mermaidSeq).forEach((x) => x.remove()); // mermaid 出错时留下的临时节点
+      }
+      if (mermaidCache.size > 200) mermaidCache.clear();
+      mermaidCache.set(scheme + "\n" + src, res);
+      if (curScheme() === scheme) showMermaid(b, src, res);
+    }
+  }
+  // 切换深浅色时重画
+  new MutationObserver(() => {
+    if (mermaidScheme && mermaidScheme !== curScheme()) renderMermaid(main);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-scheme"] });
+
   // Markdown 内的相对链接 / 图片改写到本站路由
   function fixMarkdown(el, baseDir) {
     if (!el) return;
@@ -593,6 +665,7 @@
     });
     // 任务列表的勾选框只读
     el.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.disabled = true));
+    renderMermaid(el);
   }
 
   main.addEventListener("click", async (ev) => {
