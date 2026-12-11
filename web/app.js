@@ -20,7 +20,7 @@
       diffReset: "Reset", diffResetTitle: "Use the current content as the new baseline",
       preview: "Preview", source: "Source", copyContent: "Copy contents", download: "Download",
       outline: "Outline", outlineTitle: "Show / hide outline (o)",
-      tooLarge: "File is too large ({0}) to display.", viewRaw: "View raw file",
+      tooLarge: "File is too large ({0}) to display.", viewRaw: "View raw file", openHtml: "Open in browser", openHtmlTitle: "Render this HTML page in a new tab (sandboxed: scripts run, but cannot access codeview)",
       binary: "Binary file, cannot be previewed.",
       gone: "This file was deleted or renamed. Showing its last content.",
       dirGone: "This directory was deleted", updated: "Updated",
@@ -37,7 +37,7 @@
       diffReset: "重置对比", diffResetTitle: "以当前内容作为新的对比基准",
       preview: "预览", source: "源码", copyContent: "复制全部内容", download: "下载",
       outline: "大纲", outlineTitle: "显示/隐藏大纲 (o)",
-      tooLarge: "文件太大（{0}），不在线显示。", viewRaw: "查看原始文件",
+      tooLarge: "文件太大（{0}），不在线显示。", viewRaw: "查看原始文件", openHtml: "浏览器打开", openHtmlTitle: "在新标签页里渲染这个 HTML 页面（沙箱：脚本可运行，但访问不到 codeview）",
       binary: "二进制文件，无法预览。",
       gone: "文件已被删除或改名，下面是删除前的内容",
       dirGone: "目录已被删除", updated: "已更新",
@@ -355,6 +355,9 @@
       btns.push(`<div class="seg"><button data-md="preview" class="${mdMode === "preview" ? "on" : ""}">${t("preview")}</button><button data-md="source" class="${mdMode === "source" ? "on" : ""}">${t("source")}</button></div>`);
     }
     if (f.kind === "code" || f.kind === "markdown") btns.push(`<button class="btn" id="copy-content" title="${t("copyContent")}">${COPY_ICON}</button>`);
+    if (/\.(html?|xhtml)$/i.test(p)) {
+      btns.push(`<a class="btn" href="/view/${enc(p)}" target="_blank" rel="noopener" title="${t("openHtmlTitle")}">${t("openHtml")}</a>`);
+    }
     btns.push(`<a class="btn" href="${raw}" target="_blank" rel="noopener">Raw</a>`);
     btns.push(`<a class="btn" href="${raw}?download=1">${t("download")}</a>`);
     if (!outlineEl.hidden || (f.outline && f.outline.length)) {

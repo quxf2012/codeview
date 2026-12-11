@@ -12,6 +12,7 @@ Point it at any directory and browse the tree, syntax-highlighted code and rende
 - **Directory view**: file listing (directories first, natural sort) with the README rendered below.
 - **Syntax highlighting**: powered by [chroma](https://github.com/alecthomas/chroma), 200+ languages; extensionless scripts are detected by shebang. Line numbers are clickable and produce `#L20` links that scroll to and highlight the line.
 - **Markdown**: powered by [goldmark](https://github.com/yuin/goldmark) with GFM (tables, task lists, strikethrough, autolinks), footnotes, highlighted code blocks and YAML front matter. Heading anchors follow GitHub's rules (including CJK text); relative links and images are rewritten to work. Toggle between preview and source.
+- **Open HTML in the browser**: `.html` / `.htm` files get an *Open in browser* button that renders the page in a new tab via `/view/<path>`. Relative CSS, JS and images resolve against the file's directory. The page runs sandboxed (CSP `sandbox` without `allow-same-origin`): scripts run, but the page cannot read codeview's API or other files, and `localStorage` / cookies are unavailable, so pages that depend on them or on ES modules / `fetch()` of local files may not fully work.
 - **Mermaid diagrams**: ` ```mermaid ` code blocks (flowchart, sequence, class, state, gantt, ER, …) are drawn as SVG and follow the light/dark theme; a syntax error shows the message next to the source. mermaid.js is bundled into the binary (gzip, ~1.6 MB) and only loaded on pages that contain a diagram, so nothing is fetched from a CDN.
 - **Outline**: a side panel with Markdown headings; functions and types for Go / Python / Shell / JS / TS; the top two levels of keys for YAML.
 - **Search**: press `t` for fuzzy file-name search. Full-text search (type `/keyword`, then jump straight to the matching line) is off by default and enabled with `-grep`, since it reads every file on each query.
@@ -99,6 +100,7 @@ render.go      syntax highlighting, Markdown rendering, outline extraction, natu
 themes.go      color themes (UI palette + chroma style)
 search.go      fuzzy file-name search, full-text search
 watch.go       live reload: pushes file / directory changes over SSE
+view.go        /view/: renders HTML files in the browser (sandboxed)
 mermaid.go     ```mermaid blocks → placeholder HTML, serves the bundled mermaid.js
 third_party/   vendored frontend libraries (mermaid, gzip + LICENSE + VERSION)
 scripts/       update-mermaid.sh: download another mermaid version from npm
@@ -115,6 +117,7 @@ deploy/        example systemd unit
 | `GET /api/search?q=` | File-name search |
 | `GET /api/grep?q=` | Full-text search (only with `-grep`) |
 | `GET /api/watch?p=..&p=..` | SSE stream of changes to these paths |
+| `GET /view/<path>` | File served with its real content type so HTML renders (sandboxed); `/view/<dir>/` serves `index.html` |
 | `GET /raw/<path>` | Raw file (`?download=1` to download) |
 | `/tree/<path>`, `/blob/<path>` | Page routes, same URL scheme as GitHub |
 

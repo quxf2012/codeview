@@ -45,6 +45,7 @@ func newServer(cfg *config) *server {
 		w.Write(s.css)
 	})
 	s.mux.HandleFunc("/raw/", s.handleRaw)
+	s.mux.HandleFunc("/view/", s.handleView)
 	s.mux.HandleFunc("/static/vendor/mermaid.min.js", handleMermaidJS)
 	s.mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(mustSub(webFS, "web")))))
 	s.mux.HandleFunc("/", s.handleIndex)
