@@ -80,6 +80,21 @@ make dist             # 输出到 dist/
 | `d` | 开关改动着色 |
 | `u` / `Backspace` | 返回上一级目录 |
 
+### 后台运行（make）
+
+在源码目录里用 make 后台启动，Linux 和 Mac 各一个目标（命令一样，用对应平台的二进制，CPU 架构自动识别，没有二进制会先编译）。可以重复执行：已经在运行就先停掉再启动，等于重启。
+
+```bash
+make start-linux ROOT=~/notes                        # WSL / Linux
+make start-mac   ROOT=~/notes ADDR=0.0.0.0:8080       # Mac
+make start-linux ROOT=~/notes ARGS="-grep -lang zh"   # 其他参数放 ARGS
+make status      # 是否在运行
+make logs        # 跟踪日志（codeview.log）
+make stop        # 停止
+```
+
+pid 和日志写在当前目录的 `codeview.pid`、`codeview.log`（可用 `PIDFILE=`、`LOGFILE=` 改）。重启时参数以这次命令行为准，不会沿用上次的。
+
 ### 作为服务运行
 
 `deploy/codeview.service` 是一个 systemd 用户服务示例，按需修改其中的 `-root` 后：

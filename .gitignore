@@ -1,2 +1,4 @@
 codeview
 dist/
+codeview.pid
+codeview.log

@@ -80,6 +80,21 @@ Then open http://localhost:8080 in your browser.
 | `d` | Toggle change highlighting |
 | `u` / `Backspace` | Go to parent directory |
 
+### Running in the background (make)
+
+From the source directory, start codeview in the background with make. There is one target for Linux and one for Mac (same command, each uses its platform's binary; the CPU architecture is detected and the binary is built if missing). Running it again stops the old process first, so it doubles as restart.
+
+```bash
+make start-linux ROOT=~/notes                        # WSL / Linux
+make start-mac   ROOT=~/notes ADDR=0.0.0.0:8080       # Mac
+make start-linux ROOT=~/notes ARGS="-grep -lang zh"   # extra flags go in ARGS
+make status      # running or not
+make logs        # follow the log (codeview.log)
+make stop        # stop
+```
+
+The pid and log go to `codeview.pid` and `codeview.log` in the current directory (override with `PIDFILE=` / `LOGFILE=`). On restart only the flags given on that command line apply.
+
 ### Running as a service
 
 `deploy/codeview.service` is an example systemd user unit. Adjust `-root` in it, then:
