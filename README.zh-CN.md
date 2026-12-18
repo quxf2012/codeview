@@ -11,7 +11,7 @@
 - **文件树**：左侧可展开/折叠的目录树，记住展开状态，打开文件时自动定位；可拖动调整宽度。
 - **目录页**：文件列表（目录在前，自然排序）+ 自动渲染 README。
 - **代码高亮**：基于 [chroma](https://github.com/alecthomas/chroma)，支持 200+ 种语言；无扩展名的脚本按 shebang 识别。行号可点击，生成 `#L20` 这样的链接，打开时自动滚动并高亮。
-- **Markdown**：基于 [goldmark](https://github.com/yuin/goldmark)，支持 GFM（表格、任务列表、删除线、自动链接）、脚注、代码块高亮、YAML front matter；标题锚点与 GitHub 规则一致（支持中文）；相对链接和图片自动改写。可切换「预览 / 源码」。
+- **Markdown**：基于 [goldmark](https://github.com/yuin/goldmark)，支持 GFM（表格、任务列表、删除线、自动链接）、脚注、代码块高亮、YAML front matter；标题锚点与 GitHub 规则一致（支持中文）；相对链接和图片自动改写。可切换「预览 / 源码」。代码块右上角有复制按钮（鼠标悬停时出现）。
 - **HTML 在浏览器打开**：`.html` / `.htm` 文件多一个「浏览器打开」按钮，在新标签页通过 `/view/<路径>` 直接渲染页面；页面里相对路径的 CSS、JS、图片按文件所在目录解析。页面在沙箱里运行（CSP `sandbox`，不含 `allow-same-origin`）：脚本可以执行，但读不到 codeview 的接口和其他文件，也用不了 `localStorage` / cookie，依赖这些、或用 ES module / `fetch()` 读本地文件的页面可能不完全正常。
 - **Mermaid 图表**：` ```mermaid ` 代码块（flowchart 流程图、时序图、类图、状态图、甘特图、ER 图等）渲染成 SVG，跟随深浅色主题；语法有错时在源码下方显示错误信息。mermaid.js 已打包进二进制（gzip 后约 1.6 MB），只有页面里有图表时才加载，不访问任何 CDN。
 - **大纲**：右侧显示 Markdown 标题目录；Go / Python / Shell / JS / TS 显示函数和类型；YAML 显示前两层 key。

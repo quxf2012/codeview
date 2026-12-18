@@ -18,7 +18,7 @@
       changes: "Changes", changesTitle: "Compared with the first time this page opened the file",
       diffToggle: "Highlight", diffToggleTitle: "Highlight changes since this file was first opened (d)",
       diffReset: "Reset", diffResetTitle: "Use the current content as the new baseline",
-      preview: "Preview", source: "Source", copyContent: "Copy contents", download: "Download",
+      preview: "Preview", source: "Source", copyContent: "Copy contents", copyCode: "Copy code", download: "Download",
       outline: "Outline", outlineTitle: "Show / hide outline (o)",
       tooLarge: "File is too large ({0}) to display.", viewRaw: "View raw file", openHtml: "Open in browser", openHtmlTitle: "Render this HTML page in a new tab (sandboxed: scripts run, but cannot access codeview)",
       binary: "Binary file, cannot be previewed.",
@@ -35,7 +35,7 @@
       changes: "改动", changesTitle: "相比本次首次打开时",
       diffToggle: "着色", diffToggleTitle: "着色显示相比本次首次打开时的改动 (d)",
       diffReset: "重置对比", diffResetTitle: "以当前内容作为新的对比基准",
-      preview: "预览", source: "源码", copyContent: "复制全部内容", download: "下载",
+      preview: "预览", source: "源码", copyContent: "复制全部内容", copyCode: "复制代码", download: "下载",
       outline: "大纲", outlineTitle: "显示/隐藏大纲 (o)",
       tooLarge: "文件太大（{0}），不在线显示。", viewRaw: "查看原始文件", openHtml: "浏览器打开", openHtmlTitle: "在新标签页里渲染这个 HTML 页面（沙箱：脚本可运行，但访问不到 codeview）",
       binary: "二进制文件，无法预览。",
@@ -668,6 +668,18 @@
     });
     // 任务列表的勾选框只读
     el.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.disabled = true));
+    // 代码块（含 mermaid 源码）右上角的复制按钮
+    el.querySelectorAll("pre").forEach((pre) => { // 缩进式代码块没有外层 div，补一个
+      if (pre.parentElement.closest(".md-code, .mermaid-block, .front-matter")) return;
+      const w = document.createElement("div");
+      w.className = "md-code";
+      pre.replaceWith(w);
+      w.appendChild(pre);
+    });
+    el.querySelectorAll(".md-code, .mermaid-block").forEach((b) => {
+      if (b.querySelector(":scope > .code-copy")) return;
+      b.insertAdjacentHTML("beforeend", `<button class="icon-btn small code-copy" title="${t("copyCode")}">${COPY_ICON}</button>`);
+    });
     renderMermaid(el);
   }
 
@@ -681,6 +693,11 @@
       main.querySelector(".md-source").hidden = mdMode !== "source";
       renderOutline(mdMode === "preview" ? main._file.outline : null, "markdown");
       return;
+    }
+    const cb = ev.target.closest(".code-copy");
+    if (cb) {
+      const code = cb.parentElement.querySelector("pre code, pre");
+      return copyText(code ? code.textContent.replace(/\n$/, "") : "", cb);
     }
     const cp = ev.target.closest(".copy-path");
     if (cp) return copyText(cp.dataset.copy, cp);
