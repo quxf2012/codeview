@@ -347,3 +347,11 @@ iframe.pdf { width: 100%; height: 80vh; border: 0; display: block; }
 .mermaid-out svg { max-width: 100%; height: auto; }
 .mermaid-err { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--diff-del-bar, #cf222e); font-size: 12px; margin: 0 0 8px; white-space: pre-wrap; text-align: left; }
 .mermaid-block.mermaid-error .mermaid-src { margin-bottom: 0; }
+
+/* Markdown 代码块的复制按钮：悬停时出现在右上角（触屏设备一直显示） */
+.markdown-body .md-code, .markdown-body .mermaid-block { position: relative; }
+.code-copy { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity .15s;
+  background: var(--bg) !important; border: 1px solid var(--border) !important; }
+.md-code:hover > .code-copy, .mermaid-block:hover > .code-copy, .code-copy:focus-visible, .code-copy.copied { opacity: 1; }
+.code-copy.copied { border-color: #1a7f37 !important; }
+@media (hover: none) { .code-copy { opacity: 1; } }
